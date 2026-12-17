@@ -173,7 +173,7 @@ export function dropRestingHands(frames) {
  * Decode a dictionary sign file ({aspect, frames:[[ [slot, x,y,z ×21] ]]}, coords ×1000 in video space)
  * into canvas-normalized hands. The whole clip is fitted into the canvas with one scale so motion is kept.
  */
-export function decodeDictionarySign(data, canvasAspect = 1.6, { palmSize = 0.2, mirror = false, palmFrame = false } = {}) {
+export function decodeDictionarySign(data, canvasAspect = 1.6, { palmSize = 0.2, mirror = false, palmFrame = false, centerY = null } = {}) {
   const va = data.aspect || 9 / 16; // video width / height
   const frames = data.frames.map((hands) => hands.map(([slot, ...flat]) => {
     const pts = [];
@@ -220,7 +220,7 @@ export function decodeDictionarySign(data, canvasAspect = 1.6, { palmSize = 0.2,
     slot: h.slot,
     pts: h.pts.map(([x, y, z]) => {
       const nx = ((x - centers[i][0]) * scale) / canvasAspect;
-      return [0.5 + (mirror ? -nx : nx), (follow && palmFrame ? 0.6 : 0.46) + (y - centers[i][1]) * scale, z * scale];
+      return [0.5 + (mirror ? -nx : nx), (centerY ?? (follow && palmFrame ? 0.6 : 0.46)) + (y - centers[i][1]) * scale, z * scale];
     }),
   })));
 }
