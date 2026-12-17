@@ -1,6 +1,7 @@
 // Fingerspelling trainer page: flashcards → quiz → spell a word, checked by the webcam.
 import { FilesetResolver, HandLandmarker, DrawingUtils } from "./vendor/tasks-vision/vision_bundle.mjs";
-import { decodeDictionarySign, SignPlayer } from "./signer.js";
+import { decodeDictionarySign } from "./signer.js";
+import { createSignPlayer } from "./hand3d.js";
 import { referenceShapes, userShape, matchTarget, closeness, MOVING } from "./trainer.js";
 
 const $ = (id) => document.getElementById(id);
@@ -49,16 +50,17 @@ async function loadDictionary() {
 
 // ---------- reference hand animation ----------
 const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const player = new SignPlayer($("card-hand"), {
+let player = { aspect: 1.6, play() {}, stop() {}, clear() {} }; // replaced by the 3D (or 2D) hand below
+createSignPlayer($("card-hand"), {
   colors: () => ({ bg: cssVar("--surface-2"), skin: cssVar("--skin"), skinDark: cssVar("--skin-dark"), skinLight: cssVar("--skin-light"), line: cssVar("--skin-line"), text: cssVar("--text"), muted: cssVar("--muted") }),
-});
+}).then((p) => { player = p; player.mirrored = true; if (!$("trainer").hidden) render(); });
 let loopTimer = 0;
 function showHand(letter) {
   clearTimeout(loopTimer);
   const data = state.clips[letter];
   if (!data) { player.clear("Үлгі жоқ"); return; }
   // larger hand, mirrored like the camera preview so it is easy to copy
-  const frames = decodeDictionarySign(data, player.aspect, { palmSize: 0.3, mirror: true });
+  const frames = decodeDictionarySign(data, player.aspect, { palmSize: 0.3, mirror: true, palmFrame: !!player.is3D });
   const loop = () => player.play([{ frames, caption: "", ms: 1600 }], {
     onClip: (k) => { if (k === -1) loopTimer = setTimeout(loop, 700); },
   });

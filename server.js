@@ -231,6 +231,8 @@ app.post("/api/translate", rateLimit, express.json({ limit: "15mb" }), async (re
 app.use("/api", (_req, res) => res.status(404).json({ error: "Not found" }));
 
 app.use("/vendor/tasks-vision", express.static(VISION_DIR, { fallthrough: false }));
+// three.js (3D hand in text → sign)
+app.use("/vendor/three", express.static(path.join(ROOT, "node_modules", "three"), { fallthrough: false }));
 
 app.get("/models/hand_landmarker.task", (_req, res) => {
   if (!existsSync(MODEL_FILE)) {

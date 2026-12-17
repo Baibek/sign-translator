@@ -3,6 +3,7 @@
 import { FilesetResolver, HandLandmarker, DrawingUtils } from "./vendor/tasks-vision/vision_bundle.mjs";
 import { frameFeatures, handsInFeatures, GestureClassifier, Segmenter } from "./recognizer.js";
 import { planSigns, buildClips, decodeDictionarySign, SignPlayer } from "./signer.js";
+import { createSignPlayer } from "./hand3d.js";
 
 // ---------- constants ----------
 // Relative URLs so the app works both from the Node server and as a static site (GitHub Pages subpath)
@@ -693,7 +694,7 @@ async function playText() {
     aspect: signPlayer.aspect,
     getDictionary: (label) => {
       const data = dict.cache.get(label);
-      return data ? decodeDictionarySign(data, signPlayer.aspect) : null;
+      return data ? decodeDictionarySign(data, signPlayer.aspect, { palmFrame: !!signPlayer.is3D, palmSize: signPlayer.is3D ? 0.24 : 0.2 }) : null;
     },
   });
   const missing = plan.filter((p) => p.type === "missing").map((p) => p.text);
@@ -715,8 +716,12 @@ async function playText() {
   });
 }
 function initTextToSign() {
-  signPlayer = new SignPlayer($("t2s-canvas"), { colors: t2sColors });
-  signPlayer.clear("Мәтін жазып, «Көрсету» басыңыз");
+  const waiting = "Мәтін жазып, «Көрсету» басыңыз";
+  signPlayer = { aspect: 1.6, playing: false, play() {}, stop() {}, clear() {} }; // until the player is ready
+  createSignPlayer($("t2s-canvas"), { colors: t2sColors }).then((p) => {
+    signPlayer = p;
+    signPlayer.clear(waiting);
+  });
   loadDictionary();
   $("t2s-form").addEventListener("submit", (e) => { e.preventDefault(); playText(); });
   $("t2s-sentence").addEventListener("click", () => {

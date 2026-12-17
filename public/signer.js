@@ -173,7 +173,7 @@ export function dropRestingHands(frames) {
  * Decode a dictionary sign file ({aspect, frames:[[ [slot, x,y,z ×21] ]]}, coords ×1000 in video space)
  * into canvas-normalized hands. The whole clip is fitted into the canvas with one scale so motion is kept.
  */
-export function decodeDictionarySign(data, canvasAspect = 1.6, { palmSize = 0.2, mirror = false } = {}) {
+export function decodeDictionarySign(data, canvasAspect = 1.6, { palmSize = 0.2, mirror = false, palmFrame = false } = {}) {
   const va = data.aspect || 9 / 16; // video width / height
   const frames = data.frames.map((hands) => hands.map(([slot, ...flat]) => {
     const pts = [];
@@ -196,12 +196,16 @@ export function decodeDictionarySign(data, canvasAspect = 1.6, { palmSize = 0.2,
   const s = Math.min(sFit, sHand * 1.3);
   const slots = new Set(frames.flatMap((f) => f.map((h) => h.slot)));
   // follow only one-handed signs: for two hands the distance between them is part of the sign
-  const follow = slots.size === 1 && sFit < sHand * 0.75;
+  // palmFrame (3D hands): one-handed signs are framed by the palm, since finger landmarks can be stretched
+  const follow = slots.size === 1 && (palmFrame || sFit < sHand * 0.75);
   const scale = follow ? sHand : s;
   const gx = (x0 + x1) / 2, gy = (y0 + y1) / 2;
   const centroid = frames.map((f) => { // centre of the frame's hand bounding box
     let ax = Infinity, ay = Infinity, bx = -Infinity, by = -Infinity;
-    for (const h of f) for (const [px, py] of h.pts) { ax = Math.min(ax, px); bx = Math.max(bx, px); ay = Math.min(ay, py); by = Math.max(by, py); }
+    for (const h of f) for (const [j, [px, py]] of h.pts.entries()) {
+      if (palmFrame && ![0, 5, 9, 13, 17].includes(j)) continue; // palm points only
+      ax = Math.min(ax, px); bx = Math.max(bx, px); ay = Math.min(ay, py); by = Math.max(by, py);
+    }
     return ax < Infinity ? [(ax + bx) / 2, (ay + by) / 2] : null;
   });
   const centers = centroid.map((c, i) => {
@@ -216,7 +220,7 @@ export function decodeDictionarySign(data, canvasAspect = 1.6, { palmSize = 0.2,
     slot: h.slot,
     pts: h.pts.map(([x, y, z]) => {
       const nx = ((x - centers[i][0]) * scale) / canvasAspect;
-      return [0.5 + (mirror ? -nx : nx), 0.46 + (y - centers[i][1]) * scale, z * scale];
+      return [0.5 + (mirror ? -nx : nx), (follow && palmFrame ? 0.6 : 0.46) + (y - centers[i][1]) * scale, z * scale];
     }),
   })));
 }
