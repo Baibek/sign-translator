@@ -173,7 +173,7 @@ export function dropRestingHands(frames) {
  * Decode a dictionary sign file ({aspect, frames:[[ [slot, x,y,z ×21] ]]}, coords ×1000 in video space)
  * into canvas-normalized hands. The whole clip is fitted into the canvas with one scale so motion is kept.
  */
-export function decodeDictionarySign(data, canvasAspect = 1.6) {
+export function decodeDictionarySign(data, canvasAspect = 1.6, { palmSize = 0.2, mirror = false } = {}) {
   const va = data.aspect || 9 / 16; // video width / height
   const frames = data.frames.map((hands) => hands.map(([slot, ...flat]) => {
     const pts = [];
@@ -192,7 +192,7 @@ export function decodeDictionarySign(data, canvasAspect = 1.6) {
   // Fit the whole clip with one scale when the motion range allows a readable hand size; otherwise keep the
   // hand readable (palm ≈ 22% of the height) and let the view follow the hands smoothly.
   const sFit = Math.min((canvasAspect * 0.8) / Math.max(x1 - x0, 1e-3), 0.72 / Math.max(y1 - y0, 1e-3));
-  const sHand = 0.2 / Math.max(palm, 1e-3);
+  const sHand = palmSize / Math.max(palm, 1e-3);
   const s = Math.min(sFit, sHand * 1.3);
   const slots = new Set(frames.flatMap((f) => f.map((h) => h.slot)));
   // follow only one-handed signs: for two hands the distance between them is part of the sign
@@ -214,7 +214,10 @@ export function decodeDictionarySign(data, canvasAspect = 1.6) {
   });
   return frames.map((f, i) => f.map((h) => ({
     slot: h.slot,
-    pts: h.pts.map(([x, y, z]) => [0.5 + ((x - centers[i][0]) * scale) / canvasAspect, 0.46 + (y - centers[i][1]) * scale, z * scale]),
+    pts: h.pts.map(([x, y, z]) => {
+      const nx = ((x - centers[i][0]) * scale) / canvasAspect;
+      return [0.5 + (mirror ? -nx : nx), 0.46 + (y - centers[i][1]) * scale, z * scale];
+    }),
   })));
 }
 

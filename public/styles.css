@@ -212,3 +212,58 @@ code { font-size: .85em; background: var(--surface-2); padding: 1px 5px; border-
 .t2s-words span.now { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 .t2s-words span.missing { color: var(--warn); border-style: dashed; }
 .t2s-words span.builtin { border-style: dotted; }
+
+/* ---------- Page links ---------- */
+.top-links { display: flex; gap: 4px; margin-left: auto; margin-right: 12px; }
+.top-links a { padding: 6px 12px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: .9rem; }
+.top-links a:hover { color: var(--text); background: var(--surface-2); }
+.top-links a[aria-current="page"] { color: var(--accent); background: var(--surface-2); font-weight: 600; }
+.learn-page .topbar { flex-wrap: wrap; }
+
+/* ---------- Dactyl trainer page ---------- */
+.learn { max-width: 1100px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 24px; }
+.learn-hero { padding: 40px 0 16px; display: grid; gap: 14px; }
+.eyebrow { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.learn-hero h2 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; text-wrap: balance; }
+.lead { margin: 0; font-size: 1.15rem; color: var(--muted); max-width: 60ch; line-height: 1.5; }
+.hero-actions { gap: 10px; flex-wrap: wrap; }
+.btn.big { padding: 12px 20px; font-size: 1rem; }
+.learn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .learn-grid { grid-template-columns: minmax(0, 1fr); } }
+.learn-grid .panel { display: grid; gap: 10px; align-content: start; }
+.learn-grid h3 { margin: 0; font-size: 1.1rem; }
+.learn-grid p { margin: 0; line-height: 1.55; }
+.steps, .adv { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; line-height: 1.5; }
+.accent-panel { border-color: var(--accent); }
+.accent-panel .btn { justify-self: start; }
+.credits a { color: inherit; }
+.no-scroll { overflow: hidden; }
+
+/* trainer overlay */
+.trainer { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px)); }
+.trainer-inner { max-width: 1200px; margin: 0 auto; padding-block: 16px 32px; display: grid; gap: 16px; }
+.trainer-head { display: flex; align-items: center; gap: 12px; }
+.trainer-head h2 { margin: 0; font-size: 1.2rem; }
+.trainer-progress { margin: 0 auto 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+.setup { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; display: grid; gap: 14px; max-width: 640px; }
+.setup h3 { margin: 0; }
+.trainer-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .trainer-body { grid-template-columns: minmax(0, 1fr); } }
+.t-camera { position: relative; aspect-ratio: 4 / 3; max-width: 100%; border-radius: var(--radius); overflow: hidden; background: #111; }
+.t-camera video, .t-camera canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.t-status { position: absolute; left: 12px; bottom: 12px; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgb(0 0 0 / .6); color: #fff; font-size: .9rem; }
+.t-card { background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: 20px; display: grid; gap: 12px; transition: border-color .2s, background .2s; }
+.t-card.solved { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
+.card-label { margin: 0; color: var(--muted); font-weight: 600; min-height: 1.5em; }
+.card-letter { margin: 0; font-size: clamp(4rem, 12vw, 7rem); font-weight: 800; line-height: 1; }
+.t-card.solved .card-letter { color: var(--ok); }
+.card-hand { width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: var(--radius); background: var(--surface-2); display: block; }
+.meter { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.meter-fill { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.t-card.solved .meter-fill { background: var(--ok); }
+.card-actions { flex-wrap: wrap; gap: 8px; }
+.spell-word { display: inline-flex; gap: 6px; font-size: 1.4rem; font-weight: 700; letter-spacing: .05em; }
+.spell-word .done { color: var(--ok); }
+.spell-word .now { color: var(--accent); text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .t-card, .meter-fill { transition: none; } }

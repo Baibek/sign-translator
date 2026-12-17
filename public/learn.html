@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Дактиль жаттықтырғышы · Ишара AI</title>
+  <meta name="description" content="Орыс ым тілінің дактиль әліпбиін камерамен тегін үйрену: 33 әріп, тест және сөз әріптеу.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="learn.js"></script>
+</head>
+<body class="learn-page">
+  <header class="topbar">
+    <h1>Ишара AI <span class="sub">дактиль жаттықтырғышы</span></h1>
+    <nav class="top-links" aria-label="Беттер">
+      <a href="./">Аудармашы</a>
+      <a href="./learn.html" aria-current="page">Дактиль үйрену</a>
+    </nav>
+  </header>
+
+  <main class="learn">
+    <section class="learn-hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Орыс ым тілі · 33 әріп</p>
+      <h2 id="hero-title">Дактильді камерамен үйрен</h2>
+      <p class="lead">Картадағы қолды қайтала. Камера қолыңды оқиды, дұрыс көрсетсең, карта жасылға боялады. Соңында суретсіз тест бар.</p>
+      <div class="row hero-actions">
+        <button id="go-cards" class="btn primary big" type="button">Карталарды бастау</button>
+        <button id="go-quiz" class="btn big" type="button">Тестке өту</button>
+        <button id="go-spell" class="btn big" type="button">Сөзді әріптеу</button>
+      </div>
+      <p class="hint">Камера тек сіздің құрылғыңызда жұмыс істейді. Ештеңе жазылмайды және ешқайда жіберілмейді.</p>
+      <p id="progress-line" class="hint"></p>
+    </section>
+
+    <div class="learn-grid">
+      <section class="panel" aria-labelledby="how-title">
+        <h3 id="how-title">Қалай жұмыс істейді</h3>
+        <ol class="steps">
+          <li>Картада әріп және оны көрсетіп тұрған қол анимациясы шығады.</li>
+          <li>Қолыңды камераға көрсетіп, қайтала. Дұрыс болса, карта жасылға боялып, белгіленеді.</li>
+          <li>33 әріптен кейін суретсіз тест. Қиналсаң, «Кеңес» батырмасы қолды қайта көрсетеді.</li>
+          <li>«Сөзді әріптеу» режимінде тұтас сөзді әріп-әріп көрсетесің.</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="note-title">
+        <h3 id="note-title">Алдымен ескерту</h3>
+        <p>Бұл жаттығуға арналған құрал, мұғалімнің орнын баспайды. Үлгі қолдар ашық Slovo жинағындағы нақты адамдардың видеосынан алынған, бірақ жүйе кейде қателеседі. Кейбір әріптер (Д, З, Й, Щ, Ц, Ъ) қозғалыспен көрсетіледі: жаттықтырғыш тек қол пішінін тексереді.</p>
+        <p>Ым тілін шын үйрену үшін саңырау мұғалімдерден және ресми дереккөздерден үйреніңіз: Қазақстанның «е-Ымдау» видеосөздігі, жергілікті саңыраулар қоғамы мен арнайы мектептер.</p>
+      </section>
+
+      <section class="panel accent-panel" aria-labelledby="adv-title">
+        <h3 id="adv-title">Ишара AI-да тағы не бар</h3>
+        <ul class="adv">
+          <li><b>Екі бағыт.</b> Ым → мәтін және мәтін → ым, бір экранда.</li>
+          <li><b>1000 сөз-жест.</b> Тек әліпби емес, тұтас сөздер анимацияланған қолмен.</li>
+          <li><b>Өз жестерің.</b> Жергілікті немесе отбасылық жестерді үйретуге болады, интернетсіз.</li>
+          <li><b>AI аудармашы.</b> Claude көмегімен белгісіз жестің мағынасын табу.</li>
+          <li><b>Қазақ тіліндегі интерфейс.</b> Орыс және қазақ ым тіліне бағытталған.</li>
+        </ul>
+        <a class="btn primary" href="./">Аудармашыны ашу</a>
+      </section>
+
+      <section class="panel" aria-labelledby="open-title">
+        <h3 id="open-title">Ашық және тегін</h3>
+        <p>Бүкіл код GitHub-та ашық. Қолдан, өзгерт, жақсарт.</p>
+        <div class="row">
+          <a class="btn" href="https://github.com/Baibek/sign-translator" target="_blank" rel="noopener">GitHub</a>
+          <button id="copy-repo" class="btn" type="button">Сілтемені көшіру</button>
+        </div>
+        <p class="hint credits">Қолды бақылау: Google MediaPipe. Үлгі қолдар: Slovo жинағы (SberDevices, CC BY-SA 4.0). Жаттықтырғыш идеясы Eli Utley-дің <a href="https://github.com/eliutley1-hash/asl-flashcards" target="_blank" rel="noopener">ASL flashcards</a> жобасынан (MIT) шабыт алды.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Trainer overlay -->
+  <div id="trainer" class="trainer" hidden role="dialog" aria-modal="true" aria-labelledby="trainer-title">
+    <div class="trainer-inner">
+      <div class="trainer-head">
+        <h2 id="trainer-title">Дактиль</h2>
+        <p id="trainer-progress" class="trainer-progress"></p>
+        <button id="t-close" class="btn" type="button">Жабу</button>
+      </div>
+
+      <section id="setup" class="setup" aria-labelledby="setup-title">
+        <h3 id="setup-title">Бастамас бұрын</h3>
+        <ul class="steps">
+          <li>Телефонды немесе ноутбукты камера сізге қарайтындай етіп қойыңыз.</li>
+          <li>Камерадан 60–90 см шегініңіз: қолыңыз бен иығыңыз кадрға сыйсын.</li>
+          <li>Жарыққа қарап тұрыңыз. Артыңыздағы жарық терезе қолды көруді қиындатады.</li>
+          <li>Қолыңызды кеуде тұсында ұстаңыз. Оң қол да, сол қол да болады.</li>
+        </ul>
+        <button id="setup-go" class="btn primary big" type="button">Дайынмын, камераны қос</button>
+        <p id="setup-error" class="error" hidden></p>
+      </section>
+
+      <section id="stage-wrap" class="trainer-body" hidden>
+        <div class="t-camera">
+          <video id="t-video" playsinline muted></video>
+          <canvas id="t-overlay"></canvas>
+          <p id="t-status" class="t-status">Қол модельі жүктелуде…</p>
+        </div>
+        <div id="card" class="t-card" aria-live="polite">
+          <p id="card-label" class="card-label"></p>
+          <p id="card-letter" class="card-letter"></p>
+          <canvas id="card-hand" class="card-hand" width="480" height="300" aria-label="Әріпті көрсетіп тұрған қол анимациясы"></canvas>
+          <p id="card-tip" class="hint"></p>
+          <div class="meter" aria-hidden="true"><div id="meter-fill" class="meter-fill"></div></div>
+          <div id="card-actions" class="row card-actions"></div>
+          <form id="spell-form" class="row" hidden autocomplete="off">
+            <label class="field grow"><span>Өз сөзіңіз (орыс әріптерімен)</span>
+              <input id="spell-input" type="text" lang="ru" maxlength="20" placeholder="мысалы: мир"></label>
+            <button class="btn primary" type="submit">Әріптеу</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
