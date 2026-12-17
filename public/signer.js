@@ -349,57 +349,166 @@ export class SignPlayer {
 
   drawHand(P, c) {
     const { ctx } = this;
-    const palmLen = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1], P[9][2] - P[0][2]) || 40;
-    const width = palmLen * 0.24;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    const palmLen = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]) || 40;
+    const ow = Math.max(1.2, palmLen * 0.018); // outline width
+    const skin = c.skin, shade = c.skinDark, line = c.line, light = c.skinLight || "#f6dccd";
+    const transparent = (hex) => {
+      const m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+      if (!m) return "rgba(235,192,168,0)";
+      const n = parseInt(m[1], 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},0)`;
+    };
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+    const len = (v) => Math.hypot(v[0], v[1]) || 1e-6;
+    const unit = (v) => { const l = len(v); return [v[0] / l, v[1] / l]; };
 
-    // palm (outline then fill)
-    const palm = () => {
-      ctx.beginPath();
-      PALM.forEach((k, n) => (n ? ctx.lineTo(P[k][0], P[k][1]) : ctx.moveTo(P[k][0], P[k][1])));
+    // capsule from A (radius ra) to B (radius rb), added to the current path
+    const capsule = (A, B, ra, rb) => {
+      const d = unit(sub(B, A));
+      const n = [-d[1], d[0]];
+      const an = Math.atan2(n[1], n[0]);
+      ctx.moveTo(A[0] + n[0] * ra, A[1] + n[1] * ra);
+      ctx.lineTo(B[0] + n[0] * rb, B[1] + n[1] * rb);
+      ctx.arc(B[0], B[1], rb, an, an - Math.PI, true);
+      ctx.lineTo(A[0] - n[0] * ra, A[1] - n[1] * ra);
+      ctx.arc(A[0], A[1], ra, an + Math.PI, an, true);
       ctx.closePath();
     };
-    palm();
-    ctx.lineWidth = width * 1.25;
-    ctx.strokeStyle = c.line;
-    ctx.stroke();
-    palm();
-    ctx.lineWidth = width;
-    ctx.strokeStyle = c.skin;
-    ctx.stroke();
-    ctx.fillStyle = c.skin;
+
+    // palm outline: wrist corners, thumb base, knuckles (pushed out a little), smoothed
+    const W = P[0];
+    const up = unit(sub(P[9], W));
+    const acrossV = sub(P[5], P[17]);
+    // palm seen from the side looks narrow: keep the projected width (but never a sliver)
+    const knuckleSpan = len(acrossV);
+    const across = knuckleSpan > palmLen * 0.08 ? unit(acrossV) : [-up[1], up[0]];
+    const wristHalf = Math.max(palmLen * 0.13, Math.min(palmLen * 0.36, knuckleSpan * 0.55));
+    const out = (k, amt) => { const v = unit(sub(P[k], P[9])); return [P[k][0] + v[0] * amt + up[0] * amt * 0.4, P[k][1] + v[1] * amt + up[1] * amt * 0.4]; };
+    const palmPts = [
+      [W[0] - across[0] * wristHalf, W[1] - across[1] * wristHalf],
+      out(17, palmLen * 0.1),
+      [P[13][0] + up[0] * palmLen * 0.06, P[13][1] + up[1] * palmLen * 0.06],
+      [P[9][0] + up[0] * palmLen * 0.07, P[9][1] + up[1] * palmLen * 0.07],
+      [P[5][0] + up[0] * palmLen * 0.06 + across[0] * palmLen * 0.06, P[5][1] + up[1] * palmLen * 0.06 + across[1] * palmLen * 0.06],
+      [(P[2][0] + P[5][0]) / 2 + across[0] * palmLen * 0.05, (P[2][1] + P[5][1]) / 2 + across[1] * palmLen * 0.05],
+      [P[1][0] + across[0] * palmLen * 0.12, P[1][1] + across[1] * palmLen * 0.12],
+      [W[0] + across[0] * wristHalf, W[1] + across[1] * wristHalf],
+    ];
+    const smooth = (pts) => {
+      const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const start = m(pts[pts.length - 1], pts[0]);
+      ctx.moveTo(start[0], start[1]);
+      pts.forEach((p, i) => { const q = m(p, pts[(i + 1) % pts.length]); ctx.quadraticCurveTo(p[0], p[1], q[0], q[1]); });
+      ctx.closePath();
+    };
+    // forearm (fades out)
+    const down = [-up[0], -up[1]];
+    const armLen = palmLen * 0.8;
+    const fa = ctx.createLinearGradient(W[0], W[1], W[0] + down[0] * armLen, W[1] + down[1] * armLen);
+    fa.addColorStop(0, skin);
+    fa.addColorStop(1, transparent(skin)); // fade the skin colour itself, not towards grey
+    ctx.beginPath();
+    ctx.moveTo(W[0] - across[0] * wristHalf * 0.95, W[1] - across[1] * wristHalf * 0.95);
+    ctx.lineTo(W[0] + across[0] * wristHalf * 0.95, W[1] + across[1] * wristHalf * 0.95);
+    ctx.lineTo(W[0] + across[0] * wristHalf + down[0] * armLen, W[1] + across[1] * wristHalf + down[1] * armLen);
+    ctx.lineTo(W[0] - across[0] * wristHalf + down[0] * armLen, W[1] - across[1] * wristHalf + down[1] * armLen);
+    ctx.closePath();
+    ctx.fillStyle = fa;
     ctx.fill();
 
-    // fingers, far ones first (larger z = closer to the viewer)
+    const gradient = (a, b) => {
+      const g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+      g.addColorStop(0, light);
+      g.addColorStop(0.45, skin);
+      g.addColorStop(1, shade);
+      return g;
+    };
+    // palm: soft shadow + outline, then shaded fill
+    ctx.save();
+    ctx.shadowColor = "rgba(40,20,10,0.22)";
+    ctx.shadowBlur = palmLen * 0.18;
+    ctx.shadowOffsetY = palmLen * 0.05;
+    ctx.beginPath(); smooth(palmPts);
+    ctx.lineWidth = ow * 2; ctx.strokeStyle = line; ctx.stroke();
+    ctx.fillStyle = skin; ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); smooth(palmPts);
+    ctx.fillStyle = gradient([P[5][0], P[5][1]], [W[0] - across[0] * wristHalf, W[1] - across[1] * wristHalf]);
+    ctx.fill();
+    // palm lines
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = ow * 0.9;
+    ctx.lineCap = "round";
+    const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const heartA = lerp2(P[17], W, 0.22), heartB = lerp2(P[9], P[5], 0.5), heartC = lerp2(heartB, W, 0.18);
+    ctx.beginPath(); ctx.moveTo(heartA[0], heartA[1]); ctx.quadraticCurveTo(lerp2(P[13], W, 0.25)[0], lerp2(P[13], W, 0.25)[1], heartC[0], heartC[1]); ctx.stroke();
+    const lifeA = lerp2(P[5], P[1], 0.55), lifeB = lerp2(W, P[1], 0.25), lifeC = lerp2(P[9], W, 0.55);
+    ctx.beginPath(); ctx.moveTo(lifeA[0], lifeA[1]); ctx.quadraticCurveTo(lifeC[0], lifeC[1], lifeB[0], lifeB[1]); ctx.stroke();
+    ctx.restore();
+
+    // fingers: far ones first (larger z = closer to the viewer)
+    const RADII = [
+      [0.17, 0.15, 0.135, 0.12],   // thumb: CMC, MCP, IP, tip
+      [0.118, 0.108, 0.098, 0.09], // index
+      [0.124, 0.113, 0.102, 0.093],// middle
+      [0.116, 0.105, 0.095, 0.087],// ring
+      [0.1, 0.091, 0.083, 0.077],  // little
+    ];
     const order = FINGERS.map((f, n) => ({ f, n, z: f.reduce((s, k) => s + P[k][2], 0) / f.length }))
       .sort((a, b) => a.z - b.z);
     for (const { f, n } of order) {
-      const chain = f;
-      const w = n === 0 ? width * 1.05 : n === 4 ? width * 0.82 : width * 0.92;
-      const path = () => {
+      const r = RADII[n].map((x) => x * palmLen);
+      const pts = f.map((k) => [P[k][0], P[k][1]]);
+      const curled = f.reduce((s, k) => s + P[k][2], 0) / f.length - P[0][2] > palmLen * 0.25;
+      const shape = (grow) => {
         ctx.beginPath();
-        chain.forEach((k, m) => (m ? ctx.lineTo(P[k][0], P[k][1]) : ctx.moveTo(P[k][0], P[k][1])));
+        for (let i = 0; i < 3; i++) capsule(pts[i], pts[i + 1], r[i] + grow, r[i + 1] + grow);
       };
-      path();
-      ctx.lineWidth = w + Math.max(2, width * 0.18);
-      ctx.strokeStyle = c.line;
-      ctx.stroke();
-      path();
-      ctx.lineWidth = w;
-      // fingers bent toward the viewer look a shade darker
-      const zAvg = f.reduce((s, k) => s + P[k][2], 0) / f.length - P[0][2];
-      ctx.strokeStyle = zAvg > palmLen * 0.25 ? c.skinDark : c.skin;
-      ctx.stroke();
-      // knuckle creases
-      ctx.fillStyle = c.line;
-      for (const k of chain.slice(1, -1)) {
-        ctx.globalAlpha *= 0.35;
+      // outline (union), then fill
+      shape(ow);
+      ctx.fillStyle = line;
+      ctx.fill("nonzero");
+      shape(0);
+      ctx.fillStyle = gradient(pts[3], pts[0]);
+      ctx.fill("nonzero");
+      if (curled) { shape(0); ctx.fillStyle = "rgba(120,60,40,0.12)"; ctx.fill("nonzero"); }
+      // highlight along the finger
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = light;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const d = unit(sub(pts[i + 1], pts[i]));
+        const nrm = [-d[1], d[0]];
+        const off = r[i + 1] * 0.38;
+        ctx.lineWidth = r[i + 1] * 0.45;
         ctx.beginPath();
-        ctx.arc(P[k][0], P[k][1], w * 0.12, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha /= 0.35;
+        ctx.moveTo(pts[i][0] + nrm[0] * off + d[0] * r[i] * 0.4, pts[i][1] + nrm[1] * off + d[1] * r[i] * 0.4);
+        ctx.lineTo(pts[i + 1][0] + nrm[0] * off - d[0] * r[i + 1] * 0.4, pts[i + 1][1] + nrm[1] * off - d[1] * r[i + 1] * 0.4);
+        ctx.stroke();
       }
+      ctx.restore();
+      // joint creases (two short lines at each finger joint)
+      ctx.save();
+      ctx.globalAlpha = 0.4;
+      ctx.strokeStyle = line;
+      ctx.lineWidth = ow * 0.8;
+      ctx.lineCap = "round";
+      for (let i = 1; i <= 2; i++) {
+        const d = unit(sub(pts[i + 1], pts[i - 1]));
+        const nrm = [-d[1], d[0]];
+        const rr = r[i] * 0.62;
+        for (const k of [-0.12, 0.12]) {
+          const cx = pts[i][0] + d[0] * r[i] * k, cy = pts[i][1] + d[1] * r[i] * k;
+          ctx.beginPath();
+          ctx.moveTo(cx - nrm[0] * rr, cy - nrm[1] * rr);
+          ctx.quadraticCurveTo(cx + d[0] * r[i] * 0.15, cy + d[1] * r[i] * 0.15, cx + nrm[0] * rr, cy + nrm[1] * rr);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
     }
   }
 }

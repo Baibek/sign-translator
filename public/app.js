@@ -666,7 +666,7 @@ function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 function t2sColors() {
-  return { bg: cssVar("--surface-2"), skin: cssVar("--skin"), skinDark: cssVar("--skin-dark"), line: cssVar("--skin-line"),
+  return { bg: cssVar("--surface-2"), skin: cssVar("--skin"), skinDark: cssVar("--skin-dark"), skinLight: cssVar("--skin-light"), line: cssVar("--skin-line"),
     text: cssVar("--text"), muted: cssVar("--muted") };
 }
 function renderPlan(plan, current = -1) {

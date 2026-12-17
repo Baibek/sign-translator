@@ -50,7 +50,7 @@ async function loadDictionary() {
 // ---------- reference hand animation ----------
 const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const player = new SignPlayer($("card-hand"), {
-  colors: () => ({ bg: cssVar("--surface-2"), skin: cssVar("--skin"), skinDark: cssVar("--skin-dark"), line: cssVar("--skin-line"), text: cssVar("--text"), muted: cssVar("--muted") }),
+  colors: () => ({ bg: cssVar("--surface-2"), skin: cssVar("--skin"), skinDark: cssVar("--skin-dark"), skinLight: cssVar("--skin-light"), line: cssVar("--skin-line"), text: cssVar("--text"), muted: cssVar("--muted") }),
 });
 let loopTimer = 0;
 function showHand(letter) {
